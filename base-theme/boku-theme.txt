@@ -1,0 +1,286 @@
+{block:NotLoadItemsPage}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{PageTitle}</title>
+<meta name="BASE-Theme-Name" content="BOKU">
+<meta name="BASE-Theme-Version" content="1">
+{FaviconTag}
+{CanonicalTag}
+{block:ItemPage}{MetaItemInfoTag}{/block:ItemPage}
+{block:NotItemPage}{MetaShopInfoTag}{/block:NotItemPage}
+{block:IndexPage}{HeadLinkNextPrevTag}{/block:IndexPage}
+{BackgroundTag}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: #f4f4f2; color: #141414; line-height: 1.8; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  .serif { font-family: 'Shippori Mincho', serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header.site { position: sticky; top: 0; z-index: 50; background: rgba(244,244,242,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #141414; }
+  .header-in { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; max-width: 1080px; margin: 0 auto; }
+  .logo { font-family: 'Shippori Mincho', serif; font-size: 22px; font-weight: 700; letter-spacing: 0.35em; }
+  .logo img { max-height: 36px; width: auto; }
+  nav.main { display: flex; gap: 22px; font-size: 12px; letter-spacing: 0.18em; }
+  nav.main a { opacity: 0.75; transition: opacity 0.2s; }
+  nav.main a:hover { opacity: 1; }
+
+  .hero { background: #111111; color: #f4f4f2; padding: 96px 20px 84px; text-align: center; position: relative; overflow: hidden; }
+  .hero .en { font-size: 11px; letter-spacing: 0.5em; opacity: 0.6; margin-bottom: 22px; }
+  .hero h1 { font-family: 'Shippori Mincho', serif; font-size: clamp(34px, 7vw, 58px); font-weight: 600; letter-spacing: 0.08em; line-height: 1.35; }
+  .hero p { margin-top: 24px; font-size: 13px; letter-spacing: 0.12em; opacity: 0.8; }
+  .hero .ring { width: 120px; height: 120px; border: 1px solid rgba(244,244,242,0.35); border-radius: 50%; margin: 40px auto 0; position: relative; animation: slowspin 24s linear infinite; }
+  .hero .ring::after { content: ''; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #f4f4f2; }
+  @keyframes slowspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .story { padding: 72px 20px; max-width: 680px; margin: 0 auto; text-align: center; }
+  .story .en { font-size: 11px; letter-spacing: 0.5em; color: #8a8a86; margin-bottom: 18px; }
+  .story h2 { font-family: 'Shippori Mincho', serif; font-size: 24px; font-weight: 600; letter-spacing: 0.06em; margin-bottom: 20px; }
+  .story p { font-size: 14px; color: #3c3c3a; text-align: left; }
+  .story p + p { margin-top: 14px; }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid #141414; padding-top: 18px; margin-bottom: 28px; }
+  .section-head h2 { font-family: 'Shippori Mincho', serif; font-size: 20px; letter-spacing: 0.2em; }
+  .section-head span { font-size: 11px; letter-spacing: 0.3em; color: #8a8a86; }
+
+  .items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 18px; padding-bottom: 80px; }
+  @media (min-width: 760px) { .items { grid-template-columns: repeat(3, 1fr); gap: 44px 28px; } }
+  .item .thumb { aspect-ratio: 1 / 1; overflow: hidden; background: #e8e8e4; }
+  .item .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16,1,0.3,1), filter 0.6s; filter: grayscale(35%); }
+  .item:hover .thumb img { transform: scale(1.05); filter: grayscale(0%); }
+  .item h3 { font-family: 'Shippori Mincho', serif; font-size: 15px; font-weight: 600; margin-top: 14px; letter-spacing: 0.04em; }
+  .item .price { font-size: 13px; color: #555552; margin-top: 2px; letter-spacing: 0.06em; }
+  .item .soldout { display: inline-block; margin-top: 6px; font-size: 10px; letter-spacing: 0.25em; border: 1px solid #141414; padding: 2px 10px; }
+  .empty { text-align: center; padding: 60px 0 90px; color: #8a8a86; font-size: 13px; letter-spacing: 0.15em; }
+
+  .detail { display: grid; gap: 36px; padding: 48px 0 80px; }
+  @media (min-width: 820px) { .detail { grid-template-columns: 1.1fr 1fr; gap: 56px; } }
+  .gallery-main { aspect-ratio: 1 / 1; background: #e8e8e4; overflow: hidden; }
+  .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-thumbs { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .gallery-thumbs button { width: 64px; height: 64px; padding: 0; border: 1px solid transparent; background: #e8e8e4; cursor: pointer; overflow: hidden; opacity: 0.65; transition: opacity 0.2s, border-color 0.2s; }
+  .gallery-thumbs button.active, .gallery-thumbs button:hover { opacity: 1; border-color: #141414; }
+  .gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .detail h1 { font-family: 'Shippori Mincho', serif; font-size: 26px; font-weight: 600; letter-spacing: 0.05em; line-height: 1.5; }
+  .detail .price { font-size: 18px; margin-top: 14px; letter-spacing: 0.08em; }
+  .detail .price .proper { font-size: 13px; color: #8a8a86; text-decoration: line-through; margin-right: 10px; }
+  .detail .desc { margin-top: 28px; font-size: 14px; color: #3c3c3a; border-top: 1px solid #d8d8d2; padding-top: 24px; }
+  .purchase { margin-top: 32px; }
+  .purchaseButton__btn { width: 100%; padding: 18px; background: #111111; color: #f4f4f2; border: none; font-size: 14px; letter-spacing: 0.3em; cursor: pointer; transition: opacity 0.2s, transform 0.15s; font-family: inherit; }
+  .purchaseButton__btn:hover { opacity: 0.85; }
+  .purchaseButton__btn:active { transform: scale(0.99); }
+  .purchaseButton__btn--soldOut, .purchaseButton__btn--comingSoonStay, .purchaseButton__btn--endOfSale, .purchaseButton__btn--notApplying { background: #c9c9c2; color: #555552; cursor: default; }
+  .purchase select, .purchase input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #c9c9c2; background: #ffffff; font-family: inherit; font-size: 14px; }
+  .note { margin-top: 18px; font-size: 11px; color: #8a8a86; line-height: 1.9; }
+
+  .page { max-width: 720px; margin: 0 auto; padding: 56px 20px 88px; font-size: 14px; }
+  .page h1 { font-family: 'Shippori Mincho', serif; font-size: 24px; letter-spacing: 0.15em; margin-bottom: 28px; }
+
+  footer.site { background: #111111; color: #f4f4f2; padding: 64px 20px 40px; }
+  footer .logo { text-align: center; margin-bottom: 8px; }
+  footer .tagline { text-align: center; font-size: 11px; letter-spacing: 0.4em; opacity: 0.6; margin-bottom: 40px; }
+  footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; font-size: 12px; letter-spacing: 0.15em; }
+  footer nav a { opacity: 0.8; }
+  footer nav a:hover { opacity: 1; }
+  footer .copy { text-align: center; margin-top: 44px; font-size: 10px; letter-spacing: 0.3em; opacity: 0.45; }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+</style>
+{GoogleAnalyticsTag}
+</head>
+<body>
+
+<header class="site">
+  <div class="header-in">
+    <a class="logo" href="{IndexPageURL}">{LogoTag}</a>
+    <nav class="main">
+      <a href="{IndexPageURL}">ITEMS</a>
+      <a href="{AboutPageURL}">ABOUT</a>
+      <a href="{ContactPageURL}">CONTACT</a>
+    </nav>
+  </div>
+</header>
+
+{block:ShopPublic}
+
+{block:IndexPage}
+<section class="hero">
+  <div class="en">HANDCRAFTED IN THE SAHARA, WORN IN KYUSHU</div>
+  <h1>Traces of Hands.</h1>
+  <p>サハラの職人の手仕事を、九州から。</p>
+  <div class="ring"></div>
+</section>
+
+<section class="story reveal">
+  <div class="en">STORY</div>
+  <h2>手の痕跡を、身につける。</h2>
+  <p>BOKUのシルバーは、サハラ砂漠に暮らすトゥアレグ族の職人が、一つひとつ手で刻み、磨き上げたもの。機械では出せない、わずかな揺らぎと温もりが宿ります。</p>
+  <p>九州を愉しむマガジン「BOKU」が、人と土地の物語とともに届けるジュエリー。日常に、遠い砂漠の風を。</p>
+</section>
+
+<div class="wrap">
+  <div class="section-head">
+    <h2>ITEMS</h2>
+    <span>COLLECTION</span>
+  </div>
+  {block:HasItems}
+  <div class="items">
+    {block:Items}
+    <article class="item reveal">
+      <a href="{ItemPageURL}">
+        <div class="thumb">
+          {block:ItemImage1}<img src="{ItemImage1URL-640}" alt="{ItemTitle}" loading="lazy">{/block:ItemImage1}
+          {block:NoItemImage1}<img src="{ItemNoImageURL}" alt="{ItemTitle}">{/block:NoItemImage1}
+        </div>
+        <h3>{ItemTitle}</h3>
+        <div class="price">{ItemPrice}</div>
+        {block:NoItemStock}<span class="soldout">SOLD OUT</span>{/block:NoItemStock}
+      </a>
+    </article>
+    {/block:Items}
+  </div>
+  {/block:HasItems}
+  {block:NoItems}
+  <div class="empty">現在、販売中のアイテムはありません。</div>
+  {/block:NoItems}
+</div>
+{/block:IndexPage}
+
+{block:ItemPage}
+<div class="wrap">
+  <div class="detail">
+    <div>
+      <div class="gallery-main">
+        {block:ItemImage1}<img id="galleryMain" src="{ItemImage1URL-1280}" alt="{ItemTitle}">{/block:ItemImage1}
+        {block:NoItemImage1}<img src="{ItemNoImageURL}" alt="{ItemTitle}">{/block:NoItemImage1}
+      </div>
+      <div class="gallery-thumbs" id="galleryThumbs">
+        {block:ItemImage1}<button type="button" class="active" data-src="{ItemImage1URL-1280}"><img src="{ItemImage1URL-146}" alt=""></button>{/block:ItemImage1}
+        {block:ItemImage2}<button type="button" data-src="{ItemImage2URL-1280}"><img src="{ItemImage2URL-146}" alt=""></button>{/block:ItemImage2}
+        {block:ItemImage3}<button type="button" data-src="{ItemImage3URL-1280}"><img src="{ItemImage3URL-146}" alt=""></button>{/block:ItemImage3}
+        {block:ItemImage4}<button type="button" data-src="{ItemImage4URL-1280}"><img src="{ItemImage4URL-146}" alt=""></button>{/block:ItemImage4}
+        {block:ItemImage5}<button type="button" data-src="{ItemImage5URL-1280}"><img src="{ItemImage5URL-146}" alt=""></button>{/block:ItemImage5}
+        {block:ItemImage6}<button type="button" data-src="{ItemImage6URL-1280}"><img src="{ItemImage6URL-146}" alt=""></button>{/block:ItemImage6}
+        {block:ItemImage7}<button type="button" data-src="{ItemImage7URL-1280}"><img src="{ItemImage7URL-146}" alt=""></button>{/block:ItemImage7}
+        {block:ItemImage8}<button type="button" data-src="{ItemImage8URL-1280}"><img src="{ItemImage8URL-146}" alt=""></button>{/block:ItemImage8}
+      </div>
+    </div>
+    <div>
+      <h1>{ItemTitle}</h1>
+      <div class="price">
+        {block:HasItemProperPrice}<span class="proper">{ItemProperPrice}</span>{/block:HasItemProperPrice}
+        {ItemPrice}
+      </div>
+      <div class="purchase">
+        {block:PurchaseForm}
+          {ItemSelectTag}
+          {PurchaseButton}
+        {/block:PurchaseForm}
+      </div>
+      <p class="note">一点ずつ手仕事のため、刻印や仕上がりには個体差があります。それも含めて、この一本の表情としてお楽しみください。</p>
+      <div class="desc">{ItemDetail}</div>
+      {ItemAttentionTag}
+      {IllegalReportTag}
+    </div>
+  </div>
+</div>
+{/block:ItemPage}
+
+{block:AboutPage}
+<div class="page">
+  <h1>ABOUT</h1>
+  {PageContents}
+</div>
+{/block:AboutPage}
+
+{block:ContactPage}
+<div class="page">
+  <h1>CONTACT</h1>
+  {PageContents}
+</div>
+{/block:ContactPage}
+
+{block:PrivacyPage}
+<div class="page">
+  <h1>PRIVACY POLICY</h1>
+  {PageContents}
+</div>
+{/block:PrivacyPage}
+
+{block:LawPage}
+<div class="page">
+  <h1>特定商取引法に基づく表記</h1>
+  {PageContents}
+</div>
+{/block:LawPage}
+
+{/block:ShopPublic}
+
+{block:NotShopPublic}
+<div class="page">
+  <p>{lang:NotShopPublicMessage}</p>
+</div>
+{/block:NotShopPublic}
+
+<footer class="site">
+  <div class="logo">BOKU</div>
+  <div class="tagline">TRACES OF HANDS</div>
+  <nav>
+    <a href="{AboutPageURL}">ABOUT</a>
+    <a href="{ContactPageURL}">CONTACT</a>
+    <a href="{PrivacyPageURL}">プライバシーポリシー</a>
+    <a href="{LawPageURL}">特定商取引法に基づく表記</a>
+    <a href="https://www.instagram.com/official.boku/" target="_blank" rel="noopener">INSTAGRAM</a>
+    <a href="https://www.instagram.com/boku_magazine/" target="_blank" rel="noopener">BOKU MAGAZINE</a>
+  </nav>
+  <div class="copy">© BOKU</div>
+</footer>
+
+{BASEMenuTag}
+
+<script>
+  (function () {
+    var main = document.getElementById('galleryMain');
+    var thumbs = document.getElementById('galleryThumbs');
+    if (main && thumbs) {
+      thumbs.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-src]');
+        if (!btn) return;
+        main.src = btn.getAttribute('data-src');
+        thumbs.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  })();
+</script>
+</body>
+</html>
+{/block:NotLoadItemsPage}
+{block:LoadItemsPage}
+{block:Items}
+<article class="item reveal in">
+  <a href="{ItemPageURL}">
+    <div class="thumb">
+      {block:ItemImage1}<img src="{ItemImage1URL-640}" alt="{ItemTitle}" loading="lazy">{/block:ItemImage1}
+      {block:NoItemImage1}<img src="{ItemNoImageURL}" alt="{ItemTitle}">{/block:NoItemImage1}
+    </div>
+    <h3>{ItemTitle}</h3>
+    <div class="price">{ItemPrice}</div>
+    {block:NoItemStock}<span class="soldout">SOLD OUT</span>{/block:NoItemStock}
+  </a>
+</article>
+{/block:Items}
+{/block:LoadItemsPage}
