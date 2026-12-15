@@ -98,6 +98,8 @@ const TEA_DATABASE = {
     leafColor: '#5B8731',
     leafHighlight: '#9CC462',
     foilColors: ['#DCE8B8', '#7FA142', '#D4AF37'],
+    caffeine: '中',
+    leafGrams: '3g',
     defaultTag: '#作業前のスイッチ'
   },
   fukamushi_sencha: {
@@ -113,6 +115,8 @@ const TEA_DATABASE = {
     leafColor: '#296335',
     leafHighlight: '#59A868',
     foilColors: ['#B8DFC1', '#3E8E52', '#A8E6CF'],
+    caffeine: '中',
+    leafGrams: '3g',
     defaultTag: '#甘いものと一緒に'
   },
   gyokuro: {
@@ -128,6 +132,8 @@ const TEA_DATABASE = {
     leafColor: '#3B6E22',
     leafHighlight: '#7CB856',
     foilColors: ['#CBE3B8', '#77A84F', '#E6D690'],
+    caffeine: '高',
+    leafGrams: '5g',
     defaultTag: '#ご褒美の一杯'
   },
   hojicha: {
@@ -143,6 +149,8 @@ const TEA_DATABASE = {
     leafColor: '#6E3E19',
     leafHighlight: '#B87239',
     foilColors: ['#EAD3BC', '#B56E38', '#E0A96D'],
+    caffeine: '低',
+    leafGrams: '3g',
     defaultTag: '#夜のクールダウン'
   },
   genmaicha: {
@@ -158,6 +166,8 @@ const TEA_DATABASE = {
     leafColor: '#6B6E28',
     leafHighlight: '#B5B352',
     foilColors: ['#EAE6B5', '#B2AD46', '#F2D98D'],
+    caffeine: '低',
+    leafGrams: '3g',
     defaultTag: '#甘いものと一緒に'
   },
   wakoucha: {
@@ -173,6 +183,8 @@ const TEA_DATABASE = {
     leafColor: '#69221B',
     leafHighlight: '#B5483A',
     foilColors: ['#F2C8BE', '#C24D3C', '#E8998D'],
+    caffeine: '中',
+    leafGrams: '3g',
     defaultTag: '#雨の日の読書'
   },
   kyobancha: {
@@ -188,6 +200,8 @@ const TEA_DATABASE = {
     leafColor: '#6E5022',
     leafHighlight: '#BA8C45',
     foilColors: ['#E8D8B9', '#B88940', '#D9B982'],
+    caffeine: '低',
+    leafGrams: '4g',
     defaultTag: '#デジタルデトックス'
   },
   kuromamecha: {
@@ -203,6 +217,8 @@ const TEA_DATABASE = {
     leafColor: '#3D2730',
     leafHighlight: '#7D5464',
     foilColors: ['#D9C8D0', '#785263', '#B89CA8'],
+    caffeine: 'なし',
+    leafGrams: '5g',
     defaultTag: '#月夜のひととき'
   }
 };
@@ -266,6 +282,8 @@ const TEA_OMIKUJI_LIST = [
   { rank: '大吉・月影', verse: '静かな水面のように心を澄ませば、答えは自然と見えてくる。' },
   { rank: '吉・若葉', verse: '深呼吸ひとつで空気は変わる。肩の力を抜いて吉。' }
 ];
+
+const GOLDEN_OMIKUJI = { rank: '金茶柱・極', verse: '金の茶柱が立った日。今日の一服は、きっと誰かにも淹れたくなる。' };
 
 const MOOD_TAGS = [
   '#夜のクールダウン',
@@ -336,6 +354,62 @@ function playRippleTone(taps) {
     osc.start();
     osc.stop(ctx.currentTime + 0.48);
   } catch (e) {}
+}
+
+function buzz(pattern = 12) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+}
+
+function playPopTone(step = 0) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(scale[Math.abs(step) % scale.length], ctx.currentTime);
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.32);
+  } catch (e) {}
+}
+
+function LeafRain({ burstKey }) {
+  const leaves = useMemo(() => {
+    if (!burstKey) return [];
+    const colors = ['#5B8731', '#9CC462', '#B86B28', '#D4AF37', '#3E8E52'];
+    return Array.from({ length: 36 }, (_, i) => ({
+      id: i,
+      left: (i * 37 + burstKey * 13) % 100,
+      delay: (i % 12) * 0.09,
+      dur: 2.4 + (i % 5) * 0.45,
+      size: 10 + (i % 4) * 5,
+      color: colors[i % colors.length],
+      sway: (i % 2 === 0 ? 1 : -1) * (24 + (i % 3) * 18),
+      spin: 240 + (i % 4) * 160,
+    }));
+  }, [burstKey]);
+  if (!burstKey) return null;
+  return (
+    <div key={burstKey} className="fixed inset-0 z-[70] pointer-events-none overflow-hidden" aria-hidden="true">
+      <style>{`@keyframes leafFall { 0% { transform: translate3d(0,-6vh,0) rotate(0deg); opacity: 0; } 8% { opacity: 1; } 100% { transform: translate3d(var(--sway), 108vh, 0) rotate(var(--spin)); opacity: 0.9; } }`}</style>
+      {leaves.map((l) => (
+        <span key={l.id} style={{
+          position: 'absolute', top: 0, left: `${l.left}%`,
+          width: l.size, height: l.size * 0.62,
+          backgroundColor: l.color,
+          borderRadius: '100% 4px 100% 4px',
+          opacity: 0,
+          '--sway': `${l.sway}px`, '--spin': `${l.spin}deg`,
+          animation: `leafFall ${l.dur}s ease-in ${l.delay}s forwards`,
+        }} />
+      ))}
+    </div>
+  );
 }
 
 function playGentleChime() {
@@ -765,7 +839,7 @@ function SensoryBrewTuner({ tea, onStartTimer, onBack, onClose }) {
         <div className="flex items-center justify-between text-xs mb-2">
           <span className="font-semibold text-stone-700">手元の淹れ方</span>
           <span className="font-mono text-stone-500">
-            目安 {vesselObj.water} / 約{finalSeconds}秒
+            茶葉 {tea.leafGrams} ・ お湯 {vesselObj.water} / 約{finalSeconds}秒 ・ カフェイン{tea.caffeine}
           </span>
         </div>
         <div className="grid grid-cols-3 gap-2">
@@ -821,6 +895,10 @@ function DiagnosisModal({ onClose, onSelectTea }) {
 
   const startPosRef = useRef({ x: 0, y: 0 });
   const currentQuestion = SWIPE_QUESTIONS[stepIndex];
+  const goBack = () => {
+    if (matchedTea) { setMatchedTea(null); return; }
+    if (stepIndex > 0) setStepIndex(stepIndex - 1);
+  };
 
   const handlePointerDown = (e) => {
     if (exitDirection || matchedTea) return;
@@ -903,6 +981,11 @@ function DiagnosisModal({ onClose, onSelectTea }) {
             <div className="text-center mb-2">
               <span className="inline-block px-3 py-1 rounded-full bg-stone-200/75 text-xs font-semibold tracking-widest text-stone-600">
                 {currentQuestion.step}
+              {(stepIndex > 0 || matchedTea) && (
+                <button onClick={goBack} className="text-[11px] font-medium opacity-60 hover:opacity-100 underline underline-offset-2">
+                  ← ひとつ戻る
+                </button>
+              )}
               </span>
               <p className="text-xs text-stone-400 mt-1.5">{currentQuestion.sub}</p>
             </div>
@@ -1015,6 +1098,12 @@ function GenerativeTeaTimer({ session, atmosphere, onCancel, onComplete }) {
   const [isFinishing, setIsFinishing] = useState(false);
 
   const progress = Math.min(1, totalSeconds > 0 ? elapsed / totalSeconds : 1);
+
+  useEffect(() => {
+    let lock = null;
+    navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
+    return () => { lock?.release().catch(() => {}); };
+  }, []);
   const remaining = Math.max(0, Math.ceil(totalSeconds - elapsed));
 
   useEffect(() => {
@@ -1070,6 +1159,7 @@ function GenerativeTeaTimer({ session, atmosphere, onCancel, onComplete }) {
 
   return (
     <div
+      onClick={() => { playRippleTone(1 + Math.floor(progress * 3)); buzz(6); }}
       className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden select-none transition-colors duration-700 ${
         isDark ? 'bg-[#090B0A] text-[#ECEBE6]' : 'bg-[#F7F6F2] text-[#1C1C1A]'
       }`}
@@ -1328,7 +1418,7 @@ function ThermalReceiptPrinterModal({ session, atmosphere, serialCount, onSaveRe
     const dd = String(d.getDate()).padStart(2, '0');
     const hh = String(d.getHours()).padStart(2, '0');
     const min = String(d.getMinutes()).padStart(2, '0');
-    const omikuji = TEA_OMIKUJI_LIST[Math.floor(Math.random() * TEA_OMIKUJI_LIST.length)];
+    const omikuji = Math.random() < 0.07 ? GOLDEN_OMIKUJI : TEA_OMIKUJI_LIST[Math.floor(Math.random() * TEA_OMIKUJI_LIST.length)];
     return {
       serialNo: String(serialCount + 41).padStart(4, '0'),
       dateStr: `${yyyy}.${mm}.${dd}  ${hh}:${min}`,
@@ -1733,6 +1823,52 @@ export default function App() {
   const [activeTimerSession, setActiveTimerSession] = useState(null);
   const [completedSession, setCompletedSession] = useState(null);
   const [selectedReceipt, setSelectedReceipt] = useState(null);
+  const [showAllTeas, setShowAllTeas] = useState(false);
+  const [secondSteepOffer, setSecondSteepOffer] = useState(null);
+  const [leafBurst, setLeafBurst] = useState(0);
+  const [rouletteTea, setRouletteTea] = useState(null);
+  const [isRouletting, setIsRouletting] = useState(false);
+  const logoTapRef = useRef({ count: 0, at: 0 });
+
+  const rainLeaves = () => setLeafBurst((n) => n + 1);
+
+  const handleLogoTap = () => {
+    const now = Date.now();
+    const ref = logoTapRef.current;
+    ref.count = now - ref.at < 900 ? ref.count + 1 : 1;
+    ref.at = now;
+    playPopTone(ref.count);
+    buzz(10);
+    if (ref.count >= 3) {
+      ref.count = 0;
+      rainLeaves();
+      playGentleChime();
+      buzz([30, 40, 30]);
+    }
+  };
+
+  const spinRoulette = () => {
+    if (isRouletting) return;
+    setIsRouletting(true);
+    const teas = Object.values(TEA_DATABASE);
+    let tick = 0;
+    const iv = setInterval(() => {
+      tick += 1;
+      setRouletteTea(teas[Math.floor(Math.random() * teas.length)]);
+      playPopTone(tick);
+      buzz(6);
+      if (tick >= 14) {
+        clearInterval(iv);
+        const winner = teas[Math.floor(Math.random() * teas.length)];
+        setRouletteTea(winner);
+        setIsRouletting(false);
+        playGentleChime();
+        buzz([40, 50, 80]);
+        rainLeaves();
+        setTimeout(() => setQuickTuneTea(winner), 650);
+      }
+    }, 110);
+  };
 
   useEffect(() => {
     try {
@@ -1759,8 +1895,32 @@ export default function App() {
 
   const handleSaveReceipt = (newReceipt) => {
     setReceipts((prev) => [newReceipt, ...prev]);
+    setSecondSteepOffer(completedSession);
+    rainLeaves();
     setCompletedSession(null);
   };
+
+  const startSecondSteep = () => {
+    const prev = secondSteepOffer;
+    if (!prev) return;
+    setSecondSteepOffer(null);
+    setActiveTimerSession({
+      ...prev,
+      temp: Math.min(95, prev.temp + 5),
+      seconds: Math.max(15, Math.round(prev.seconds * 0.6)),
+      strengthLabel: `${prev.strengthLabel}・二煎目`,
+    });
+  };
+
+  const lastReceipt = receipts[0] || null;
+  const lastTea = lastReceipt ? TEA_DATABASE[lastReceipt.teaId] : null;
+  const weekCount = useMemo(() => {
+    const cutoff = Date.now() - 7 * 24 * 3600 * 1000;
+    return receipts.filter((r) => {
+      const t = Date.parse((r.dateStr || '').replace(/\./g, '/'));
+      return !Number.isNaN(t) && t >= cutoff;
+    }).length;
+  }, [receipts]);
 
   const handleDeleteReceipt = (id) => {
     setReceipts((prev) => prev.filter((r) => r.id !== id));
@@ -1844,6 +2004,8 @@ export default function App() {
         }
       `}</style>
 
+      <LeafRain burstKey={leafBurst} />
+
       {/* 背景の空気感オーブ（朝霧・黄昏・月夜で色調が変化） */}
       <div
         style={{ backgroundColor: atmosphere.orb1 }}
@@ -1861,7 +2023,7 @@ export default function App() {
           <div className="flex items-end justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-serif text-2xl font-bold tracking-[0.2em]">IPUKU</h1>
+                <button onClick={handleLogoTap} aria-label="IPUKU" className="font-serif text-2xl font-bold tracking-[0.2em] active:scale-95 transition-transform">IPUKU</button>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full border tracking-wider ${
                     atmosphere.isDark
@@ -1893,7 +2055,7 @@ export default function App() {
               return (
                 <button
                   key={mode.id}
-                  onClick={() => setAtmosphereKey(mode.id)}
+                  onClick={() => { setAtmosphereKey(mode.id); playPopTone(mode.id === 'morning' ? 0 : mode.id === 'evening' ? 2 : 4); buzz(8); }}
                   className={`py-2 px-2 rounded-xl text-[11px] font-medium transition-all flex flex-col items-center ${
                     active
                       ? atmosphere.isDark
@@ -1912,10 +2074,29 @@ export default function App() {
           </div>
         </header>
 
+        {/* 今日の一服ルーレット */}
+        <section className="mb-3">
+          <button
+            onClick={spinRoulette}
+            className={`w-full rounded-3xl border border-dashed p-4 flex items-center gap-3 active:scale-[0.99] transition-all ${atmosphere.surfaceClass}`}
+          >
+            <span className={`text-xl ${isRouletting ? 'animate-spin' : ''}`}>🍵</span>
+            <span className="flex-1 text-left">
+              <span className="block font-serif text-sm font-bold">
+                {rouletteTea ? rouletteTea.name : '今日の一服ルーレット'}
+              </span>
+              <span className={`block text-[11px] mt-0.5 ${atmosphere.textSub}`}>
+                {isRouletting ? '茶葉が舞っています…' : rouletteTea ? rouletteTea.tagline : '迷ったら、茶葉に決めてもらう'}
+              </span>
+            </span>
+            <span className={`text-[11px] font-bold ${atmosphere.textSub}`}>{isRouletting ? '…' : '回す'}</span>
+          </button>
+        </section>
+
         {/* ② メインCTA：気分スワイプ診断 */}
         <section className="mb-8">
           <button
-            onClick={() => setIsDiagnosisOpen(true)}
+            onClick={() => { setIsDiagnosisOpen(true); playPopTone(3); buzz(10); }}
             className={`w-full text-left rounded-3xl p-6 shadow-xl active:scale-[0.99] transition-all relative overflow-hidden group ${atmosphere.ctaBg}`}
           >
             <div
@@ -1945,6 +2126,49 @@ export default function App() {
             </div>
           </button>
         </section>
+
+        {secondSteepOffer && (
+          <div className={`mb-6 rounded-3xl border p-4 flex items-center gap-3 ${atmosphere.surfaceClass}`}>
+            <div className="flex-1 min-w-0">
+              <div className="font-serif text-sm font-bold">二煎目、いきますか？</div>
+              <div className={`text-[11px] mt-0.5 ${atmosphere.textSub}`}>
+                {secondSteepOffer.tea.name}は少し熱め・短めがおすすめ
+              </div>
+            </div>
+            <button onClick={startSecondSteep} className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold ${atmosphere.ctaBg}`}>
+              二煎目を淹れる
+            </button>
+            <button onClick={() => setSecondSteepOffer(null)} aria-label="閉じる" className="shrink-0 opacity-50 hover:opacity-100">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {(lastTea || weekCount > 0) && (
+          <section className="mb-8 flex gap-2.5">
+            {lastTea && (
+              <button
+                onClick={() => setQuickTuneTea(lastTea)}
+                className={`flex-1 text-left rounded-2xl border p-4 active:scale-[0.98] transition-all ${atmosphere.surfaceClass}`}
+              >
+                <div className={`text-[10px] tracking-widest ${atmosphere.textSub}`}>前回と同じ一服</div>
+                <div className="font-serif text-base font-bold mt-1">{lastTea.name}</div>
+                <div className={`text-[11px] mt-0.5 ${atmosphere.textSub}`}>
+                  {lastReceipt.temp}℃ / {lastReceipt.strengthLabel} / {lastReceipt.vessel}
+                </div>
+              </button>
+            )}
+            <div className={`rounded-2xl border p-4 text-center min-w-[92px] ${atmosphere.surfaceClass}`}>
+              <div className={`text-[10px] tracking-widest ${atmosphere.textSub}`}>今週の一服</div>
+              <div className="font-serif text-2xl font-bold mt-1">{weekCount}<span className="text-xs font-normal"> 服</span></div>
+              <div className="flex justify-center gap-1 mt-1.5">
+                {Array.from({ length: 7 }).map((_, i) => (
+                  <span key={i} className={`w-1.5 h-1.5 rounded-full ${i < Math.min(weekCount, 7) ? '' : 'opacity-20'}`} style={{ backgroundColor: atmosphere.accentHex }} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ③ 時間帯のおすすめ茶葉（タップで長押し湯温＆波紋チューナー起動） */}
         <section className="mb-9">
@@ -1981,6 +2205,34 @@ export default function App() {
               </button>
             ))}
           </div>
+        </section>
+
+        <section className="mb-9 -mt-4">
+          <button
+            onClick={() => setShowAllTeas((v) => !v)}
+            className={`text-xs font-semibold underline underline-offset-4 ${atmosphere.textSub}`}
+          >
+            {showAllTeas ? '茶葉を閉じる' : 'すべての茶葉から選ぶ（8種）'}
+          </button>
+          {showAllTeas && (
+            <div className="grid grid-cols-2 gap-2.5 mt-3">
+              {Object.values(TEA_DATABASE).map((tea) => (
+                <button
+                  key={tea.id}
+                  onClick={() => setQuickTuneTea(tea)}
+                  className={`p-3.5 rounded-2xl border text-left active:scale-95 transition-all shadow-sm ${atmosphere.surfaceClass}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span style={{ backgroundColor: tea.leafHighlight }} className="w-2.5 h-2.5 rounded-full" />
+                    <span className={`text-[10px] font-mono ${atmosphere.textSub}`}>{tea.defaultTemp}℃ / {tea.baseSeconds}秒</span>
+                  </div>
+                  <div className="font-serif text-sm font-bold mt-2">{tea.name}</div>
+                  <div className={`text-[10px] mt-0.5 leading-relaxed ${atmosphere.textSub}`}>{tea.tagline}</div>
+                  <div className={`text-[10px] mt-1.5 font-mono ${atmosphere.textSub}`}>茶葉{tea.leafGrams} ・ カフェイン{tea.caffeine}</div>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* ④ ちぎって集めた「感熱紙レシート＆おみくじ」アーカイブ */}
